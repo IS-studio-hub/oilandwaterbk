@@ -159,7 +159,7 @@ def footer():
 def page(path, title, body, cur='', desc='', cls=''):
     depth = 0 if path.endswith('.html') else path.count('/') + 1
     doc = '''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>%s</title><meta name="description" content="%s">
 %s
 <link rel="stylesheet" href="{R}assets/site.css"></head>
