@@ -1,0 +1,10 @@
+.DS_Store
+.claude/
+_backup/
+melt-club-concept.html
+Images/
+assets/imgs/
+assets/Creating_video_*
+_build/extract.py
+_build/ext.py
+__pycache__/

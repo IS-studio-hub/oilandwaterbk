@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" class="snap">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Oil + Water | Botanical skincare, handcrafted in Brooklyn</title>
+<meta name="description" content="Minimalist, unisex botanical formulas handcrafted in micro batches in Brooklyn, New York. Vegan-friendly, cruelty-free and sustainably packaged." />
+<!-- build:fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wdth,wght@0,62.5..100,300..600;1,62.5..100,300..600&family=Libre+Franklin:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=OIL%20%2B%20WATER&display=swap" rel="stylesheet"><!-- /build:fonts -->
+<link rel="stylesheet" href="assets/site.css" />
+<style>
+/* Step-scroll hero: six full-screen pages on the left, one video plate on the right that scroll drives.
+   Header, footer, buttons and the pages after the steps come from assets/site.css. */
+html.snap { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+.p-paper { --bg: var(--paper); --fg: var(--ink); }
+.p-water { --bg: var(--water); --fg: var(--ink); }
+.p-ink   { --bg: #000; --fg: #fff; }
+.p-oil   { --bg: var(--oil); --fg: var(--ink); }
+:root { --stage-w: min(46vw, calc((100svh - var(--header-h)) * .5625)); }
+
+.step {
+  position: relative; height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 0;
+  display: flex; align-items: flex-end; background: var(--bg); color: var(--fg);
+  padding: var(--header-h) calc(var(--stage-w) + var(--gap)) clamp(34px, 7vh, 72px) var(--gut);
+}
+.step + .step { border-top: 1px solid var(--ink); }
+.copy { width: 100%; }
+.title { font: 300 clamp(50px, 7.3vw, 134px)/.9 var(--serif); font-stretch: 74%; letter-spacing: -.025em; margin: 0 0 clamp(18px, 3.4vh, 34px) -.03em; }
+.title .line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+.title .line > span { display: inline-block; transform: translateY(110%); transition: transform .9s var(--out); }
+.step .lede { font-size: clamp(18px, 1.5vw, 23px); max-width: 29em; margin-bottom: clamp(18px, 3.4vh, 32px); }
+.facts { display: flex; gap: 6px 26px; flex-wrap: wrap; font-size: 14px; margin: -6px 0 clamp(18px, 3.4vh, 32px); }
+.facts li { position: relative; padding-left: 18px; } .facts li::before { content: '+'; position: absolute; left: 0; top: -.28em; font: 300 22px var(--serif); }
+.price { font: 300 clamp(40px, 4.4vw, 76px)/.9 var(--serif); font-stretch: 78%; letter-spacing: -.02em; margin-right: 14px; }
+.p-ink .btn { background: #fff; color: #000; border-color: #fff; } .p-ink .btn:hover { background: var(--oil); border-color: var(--oil); }
+.p-ink .btn.line { background: transparent; color: #fff; } .p-ink .btn.line:hover { background: #fff; color: #000; }
+.p-oil .btn:hover { background: var(--paper); }
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--out), transform .8s var(--out); }
+.step.is-active .title .line > span { transform: none; }
+.step.is-active .title .line:nth-child(2) > span { transition-delay: .07s; }
+.step.is-active .title .line:nth-child(3) > span { transition-delay: .14s; }
+.step.is-active .reveal { opacity: 1; transform: none; transition-delay: .28s; }
+.step.is-active .reveal.r2 { transition-delay: .4s; }
+
+/* ---------- Video plate ---------- */
+.stage { position: fixed; z-index: 8; right: 0; top: var(--header-h); bottom: 0; width: var(--stage-w); border-left: 1px solid var(--ink); pointer-events: none; }
+.frame { position: absolute; inset: 0; overflow: hidden; background: var(--water); }
+.film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.caption { position: absolute; z-index: 3; left: 56px; bottom: 0; height: 56px; display: grid; align-items: center; background: var(--paper); border-top: 1px solid var(--ink); border-right: 1px solid var(--ink); padding: 0 20px 0 18px; font-size: 13.5px; white-space: nowrap; }
+.caption span { grid-area: 1 / 1; opacity: 0; transition: opacity .35s; } .caption span.on { opacity: 1; transition-delay: .45s; }
+/* ingredient cards pinned to the plate */
+.ing { position: absolute; z-index: 4; background: var(--paper); border: 1px solid var(--ink); padding: 7px 7px 0; opacity: 0; transform: translateY(26px); transition: opacity .5s, transform .9s var(--out); }
+.ing.a { left: -7.5vw; top: 8%; width: 15vw; } .ing.b { right: 1.6vw; bottom: 9%; width: 8.5vw; }
+.ing.show { opacity: 1; transform: none; transition-delay: .4s; } .ing.b.show { transition-delay: .55s; }
+.ing img { width: 100%; aspect-ratio: 1; object-fit: cover; } .ing em { display: block; font: normal 400 12.5px/1 var(--sans); padding: 9px 0 10px; }
+
+/* ---------- Progress, next ---------- */
+.ui { position: fixed; z-index: 8; color: var(--ui-fg, var(--ink)); transition: color .4s; }
+body[data-theme="dark"] { --ui-fg: #fff; }
+.counter { left: var(--gut); top: calc(var(--header-h) + clamp(18px, 3.4vh, 30px)); display: flex; align-items: baseline; gap: 14px; font-size: 14px; }
+.counter b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dashes { right: calc(var(--stage-w) + var(--gap)); top: calc(var(--header-h) + clamp(18px, 3.4vh, 30px)); display: flex; gap: 6px; }
+.dashes button { width: 22px; height: 22px; position: relative; }
+.dashes button::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 1px; background: currentColor; opacity: .4; }
+.dashes button.on::before { height: 3px; top: 9px; opacity: 1; }
+.next { right: calc(var(--stage-w) - 56px); bottom: 0; width: 56px; height: 56px; background: var(--ink); color: var(--paper); display: grid; place-items: center; transition: background .2s, color .2s; }
+.next:hover { background: var(--oil); color: var(--ink); } .next svg { transition: transform .4s var(--out); }
+body[data-step="5"] .next svg { transform: rotate(-90deg); }
+.explore, .footer { z-index: 9; } .explore { scroll-margin-top: var(--header-h); } .footer { scroll-snap-align: end; scroll-margin-top: 0; }
+
+/* opening */
+.curtain { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: grid; place-items: center; transition: transform .9s var(--ease) .15s; }
+.curtain .logo { font-size: 20px; gap: 18px; justify-self: center; } .curtain .logo svg { width: 34px; height: 53px; }
+body.ready .curtain { transform: translateY(-101%); }
+
+@media (max-width: 860px) {
+  :root { --stage-w: 100vw; }
+  .step { align-items: flex-start; padding: calc(var(--header-h) + 56px) var(--gut) 0; }
+  .title { font-size: clamp(42px, 13.2vw, 78px); margin-bottom: 14px; }
+  .step .lede { font-size: 16px; line-height: 1.42; margin-bottom: 16px; } .facts { display: none; }
+  .btn { min-height: 46px; padding: 0 20px; font-size: 14px; } .price { font-size: 40px; }
+  #oil .btn.line { display: none; }
+  .stage { top: auto; left: 0; height: 41svh; border-left: 0; border-top: 1px solid var(--ink); }
+  .frame::before { content: ''; position: absolute; inset: -30px; background: url(assets/hero-poster.jpg) center 70% / cover; filter: blur(18px); }
+  .film { object-fit: contain; }
+  .ing.a { left: auto; right: 4vw; top: -11vw; width: 27vw; padding: 5px 5px 0; } .ing.b { display: none; } .ing em { font-size: 11.5px; padding: 7px 0 8px; }
+  .counter { top: calc(var(--header-h) + 16px); } .dashes { right: var(--gut); top: calc(var(--header-h) + 14px); gap: 4px; } .dashes button { width: 16px; }
+  .next { right: auto; left: 0; width: 48px; height: 48px; } .caption { left: 48px; height: 48px; font-size: 12.5px; padding: 0 14px; }
+}
+@media (max-width: 860px) and (max-height: 700px) { .step:not(#oil) .lede { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html.snap { scroll-behavior: auto; }
+  .title .line > span, .reveal, .ing, .caption span, .curtain { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body class="home" data-step="0" data-theme="light">
+
+<!-- OW monogram, reused in the header and the opening -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ow" viewBox="0 0 40 62">
+    <rect x="1.5" y="1.5" width="37" height="59" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="20" cy="17" r="10.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M7 34 L13.5 54 L20 39 L26.5 54 L33 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"/>
+  </symbol>
+</svg>
+
+<div class="curtain" aria-hidden="true"><span class="logo"><svg><use href="#ow"/></svg><span>OIL + WATER</span></span></div>
+
+<!-- build:chrome --><header class="header"><nav class="nav nav-l" aria-label="Primary"><a href="shop/">Shop</a><div class="dd"><button type="button" aria-haspopup="true">Mission</button><div class="dd-menu"><a href="mission-statement/">Mission statement</a><a href="ingredients/">Ingredients</a><a href="packaging/">Packaging</a><a href="environment/">Environment</a><a href="community/">Community</a><a href="sustainability/shipping/">Shipping footprint</a></div></div><div class="dd"><button type="button" aria-haspopup="true">Info</button><div class="dd-menu"><a href="about/">About</a><a href="care-and-use/">Care + use</a><a href="shipping-info/">Shipping + returns</a><a href="ingredients-glossary/">Ingredients glossary</a><a href="stockists/">Stockists</a><a href="press/">Press</a><a href="contact-us/">Contact</a></div></div></nav><a class="logo" href="index.html" aria-label="Oil + Water home"><svg aria-hidden="true"><use href="#ow"/></svg><span>OIL + WATER</span></a><nav class="nav nav-r" aria-label="Secondary"><a href="events/">Events</a><a href="blog/">Journal</a><a href="https://oilandwaterbk.com/cart" target="_blank" rel="noopener">Cart</a></nav><button class="burger" type="button" aria-expanded="false" aria-controls="mmenu"><span class="o">Menu</span><span class="c">Close</span></button></header><div class="mmenu" id="mmenu"><div class="top"><a href="shop/">Shop</a><a href="blog/">Journal</a><a href="events/">Events</a></div><div class="grp"><h4>Mission</h4><a href="mission-statement/">Mission statement</a><a href="ingredients/">Ingredients</a><a href="packaging/">Packaging</a><a href="environment/">Environment</a><a href="community/">Community</a><a href="sustainability/shipping/">Shipping footprint</a></div><div class="grp"><h4>Info</h4><a href="about/">About</a><a href="care-and-use/">Care + use</a><a href="shipping-info/">Shipping + returns</a><a href="ingredients-glossary/">Ingredients glossary</a><a href="stockists/">Stockists</a><a href="press/">Press</a><a href="contact-us/">Contact</a></div><div class="grp"><h4>Order</h4><a href="https://oilandwaterbk.com/cart" target="_blank" rel="noopener">Cart</a></div></div><!-- /build:chrome -->
+
+<main id="steps">
+  <section class="step p-paper" id="home" data-theme="light" data-name="The bottle">
+    <div class="copy">
+      <h1 class="title"><span class="line"><span>Simplicity.</span> </span><span class="line"><span>Purity.</span> </span><span class="line"><span>Sustainability.</span></span></h1>
+      <p class="lede reveal">Minimalist, unisex botanical formulas, handcrafted in micro batches in Brooklyn, New York. Scroll to watch our best-selling Face + Hair Oil come together, one ingredient at a time.</p>
+      <ul class="facts reveal"><li>Vegan-friendly</li><li>Cruelty-free</li><li>Sustainably packaged</li></ul>
+      <div class="btns reveal r2"><a class="btn" href="#base">See how it’s made</a></div>
+    </div>
+  </section>
+
+  <section class="step p-water" id="base" data-theme="light" data-name="The base">
+    <div class="copy">
+      <h2 class="title"><span class="line"><span>Argan +</span> </span><span class="line"><span>grapeseed.</span></span></h2>
+      <p class="lede reveal">Organic, cold-pressed argan and grapeseed oils make a light base. It absorbs fast and never feels greasy, on skin or in hair.</p>
+      <div class="btns reveal r2"><a class="btn line" href="#butter">Next: the richness</a></div>
+    </div>
+  </section>
+
+  <section class="step p-ink" id="butter" data-theme="dark" data-name="The richness">
+    <div class="copy">
+      <h2 class="title"><span class="line"><span>Cupuaçu</span> </span><span class="line"><span>butter.</span></span></h2>
+      <p class="lede reveal">Creamy cupuaçu butter, from a rainforest cousin of cacao, melts into the oils for deep, nourishing moisture without any weight.</p>
+      <div class="btns reveal r2"><a class="btn line" href="#scent">Next: the scent</a></div>
+    </div>
+  </section>
+
+  <section class="step p-paper" id="scent" data-theme="light" data-name="The scent">
+    <div class="copy">
+      <h2 class="title"><span class="line"><span>Chamomile +</span> </span><span class="line"><span>carrot seed.</span></span></h2>
+      <p class="lede reveal">Calming Roman chamomile and rejuvenating carrot seed essential oils, finished with antioxidant vitamin E. Herbal, earthy, a little fruity: think apples and sweet straw.</p>
+      <div class="btns reveal r2"><a class="btn line" href="#seal">Next: the finish</a></div>
+    </div>
+  </section>
+
+  <section class="step p-water" id="seal" data-theme="light" data-name="The finish">
+    <div class="copy">
+      <h2 class="title"><span class="line"><span>Bottled</span> </span><span class="line"><span>by hand.</span></span></h2>
+      <p class="lede reveal">Every micro batch is filled, capped and labelled by hand in Brooklyn, then packed sustainably and shipped carbon neutral.</p>
+      <div class="btns reveal r2"><a class="btn line" href="#oil">Meet the oil</a></div>
+    </div>
+  </section>
+
+  <section class="step p-oil" id="oil" data-theme="light" data-name="Face + Hair Oil">
+    <div class="copy">
+      <h2 class="title"><span class="line"><span>Daily</span> </span><span class="line"><span>hydration.</span></span></h2>
+      <p class="lede reveal">Face + Hair Oil: a lightweight, fast-absorbing oil for all skin and hair types, especially oily, sensitive and mature skin. Two or three drops on slightly damp skin, morning and night.</p>
+      <ul class="facts reveal"><li>1 fl oz</li><li>Vegan</li></ul>
+      <div class="btns reveal r2">
+        <span class="price">$60</span>
+        <a class="btn" href="shop/face-hair-oil/">Shop Face + Hair Oil</a>
+        <a class="btn line" href="shop/">See everything</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- build:explore --><section class="explore" id="explore" data-theme="light"><div class="wrap ex-intro"><h2 class="h1">Minimalist, unisex botanical formulas</h2><p class="lede">Handcrafted in micro batches in Brooklyn, New York. Vegan-friendly, cruelty-free, and sustainably packaged.</p></div><div class="wrap mosaic"><a class="mo mo0" href="shop/#body"><img src="assets/site/img080.jpg" alt="" width="1400" height="870" loading="lazy"><span>Body</span></a><a class="mo mo1" href="shop/#face"><img src="assets/site/img081.jpg" alt="" width="1400" height="788" loading="lazy"><span>Face + hair</span></a><a class="mo mo2" href="shop/#body"><img src="assets/site/img082.jpg" alt="" width="1400" height="934" loading="lazy"><span>Soaps</span></a><a class="mo mo3" href="ingredients/"><img src="assets/site/img083.jpg" alt="" width="1400" height="934" loading="lazy"><span>Ingredients</span></a></div><div class="wrap ex-sets"><div class="ex-head"><h2 class="h2">Featured sets</h2><a class="link" href="shop/#sets">See all sets</a></div><div class="grid"><a class="card" href="shop/complete-facial-care-set/" data-cats="face sets"><div class="pic"><img src="assets/site/img030.jpg" alt="Complete Facial Care Set" width="1400" height="1400" class="cut" loading="lazy"></div><div class="cap"><h3>Complete Facial Care Set</h3><span class="pr">$148</span><p>A set of four products for a complete facial care regimen to cleanse, hydrate, moisturize, and rejuvenate the…</p></div></a><a class="card" href="shop/daily-facial-care-set/" data-cats="face sets"><div class="pic"><img src="assets/site/img029.jpg" alt="Daily Facial Care Set" width="1400" height="1400" class="cut" loading="lazy"></div><div class="cap"><h3>Daily Facial Care Set</h3><span class="pr">$108</span><p>A trio of products for a daily facial care regimen to cleanse, hydrate, and moisturize the skin.</p></div></a><a class="card" href="shop/body-care-set/" data-cats="body sets"><div class="pic"><img src="assets/site/img041.jpg" alt="Body Care Set" width="1400" height="1400" class="cut" loading="lazy"></div><div class="cap"><h3>Body Care Set</h3><span class="pr">$122</span><p>A trio of products for a complete body care regimen to cleanse, moisturize, and rejuvenate the skin.</p></div></a><a class="card" href="shop/clay-mask-set/" data-cats="sets face"><div class="pic"><img src="assets/site/img054.jpg" alt="Clay Mask Set" width="1400" height="1400" loading="lazy"></div><div class="cap"><h3>Clay Mask Set</h3><span class="pr">$64</span><p>A lovely set containing all of the tools you need for a relaxing, rejuvenating clay mask treatment.</p></div></a></div></div><div class="phil"><div class="wrap"><h2 class="h2">The Oil + Water philosophy</h2><ul><li><img src="assets/site/img084.jpg" alt="" width="1400" height="583" class="cut" loading="lazy"><p>We believe in skincare that is simple, clean, and effective. We believe in fewer ingredients and exceptional quality. And we love the idea of fewer products too - our skincare routines shouldn&#x27;t clutter our already busy lives. They should work well and should NEVER compromise our health and wellbeing.</p></li><li><img src="assets/site/img085.jpg" alt="" width="1400" height="438" class="cut" loading="lazy"><p>We believe in keeping things small. We think this leads to greater accountability and personal engagement, and ensures that more of our values are expressed in everything that we do. It keeps us honest and more connected. It ensures better quality control and a great customer experience. And the closer we are to our products, the more passionate we are about creating them - and passion is contagious!</p></li><li><img src="assets/site/img086.jpg" alt="" width="1400" height="583" class="cut" loading="lazy"><p>We believe in a shorter shelf life. We want to change the perception that a longer-lasting product is a better product. If we buy less products in smaller quantities, we can invest in more natural and organic options that contain less chemicals and preservatives, and this means better health for us and our families.</p></li><li><img src="assets/site/img087.jpg" alt="" width="1400" height="583" class="cut" loading="lazy"><p>We believe that beauty comes from the inside as well as the outside. We think that thoughtful rituals can nourish and rejuvenate us in both visible and invisible ways. And we believe that the &quot;invisible&quot; things have a way of showing through. We strive for skincare that is more than just skin-deep.</p></li><li><img src="assets/site/img088.jpg" alt="" width="1400" height="438" class="cut" loading="lazy"><p>We believe in skincare before makeup. The healthier your skin is, the less you&#x27;ll want to cover it up and the more its natural beauty will have a chance to shine through. We want less women to feel that they HAVE to wear makeup in order to look beautiful. Makeup should be a choice! We love going bare-faced and believe there is nothing more flattering on anyone than a radiant smile, a healthy flush, and glowing natural skin.</p></li><li><img src="assets/site/img089.jpg" alt="" width="1400" height="583" class="cut" loading="lazy"><p>We believe in connecting with nature and giving back to the environment. We believe in awareness, and making conscious choices that do not compromise our planet. We believe in taking whatever steps we can, big or small, to ensure that nature&#x27;s beauty is preserved for future generations.</p></li></ul></div></div><div class="tree"><div class="wrap"><img src="assets/site/img079.png" alt="One Tree Planted" width="1200" height="598" loading="lazy"><p>We are proud to be an official partner of One Tree Planted. For every order placed on our website, we donate one tree to reforestation efforts in Brazil’s Atlantic Forest. So far, with your help, we donated 572 trees!</p></div></div><div class="wrap ex-head ig-head"><h2 class="h2">Connect with us</h2><a class="link" href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener">@oilandwaterbk on Instagram</a></div><div class="ig"><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img090.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img091.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img092.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img093.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img094.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img095.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img096.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a><a href="https://www.instagram.com/oilandwaterbk/" target="_blank" rel="noopener"><img src="assets/site/img097.jpg" alt="Oil + Water on Instagram" width="1080" height="1080" loading="lazy"></a></div></section><!-- /build:explore -->
+
+<!-- build:footer --><footer class="footer" id="footer" data-theme="light"><div class="f-top"><p class="cta-line">Every order placed plants a tree.</p><div class="f-sign"><p class="small">In partnership with <a href="https://onetreeplanted.org/" target="_blank" rel="noopener">One Tree Planted</a>, we’ve donated 572 native trees to reforestation in Brazil’s Atlantic Forest. $5 flat-rate carbon-neutral shipping; domestic orders over $75 ship free.</p><form class="signup" data-demo><input type="email" name="email" autocomplete="email" placeholder="Your email, for news and events" aria-label="Email address" required><button type="submit">Join the list</button></form></div></div><div class="f-cols"><div><h4>Shop</h4><ul><li><a href="shop/#face">Face</a></li><li><a href="shop/#body">Body</a></li><li><a href="shop/#hair">Hair</a></li><li><a href="shop/#sets">Sets</a></li><li><a href="shop/#subscriptions">Subscriptions</a></li><li><a href="shop/gift-card/">Gift card</a></li></ul></div><div><h4>Mission</h4><ul><li><a href="mission-statement/">Mission statement</a></li><li><a href="ingredients/">Ingredients</a></li><li><a href="packaging/">Packaging</a></li><li><a href="environment/">Environment</a></li><li><a href="community/">Community</a></li></ul></div><div><h4>Info</h4><ul><li><a href="about/">About</a></li><li><a href="care-and-use/">Care + use</a></li><li><a href="shipping-info/">Shipping + returns</a></li><li><a href="stockists/">Stockists</a></li><li><a href="contact-us/">Contact</a></li></ul></div><div><h4>Studio</h4><ul><li><a href="events/">Events</a></li><li><a href="blog/">Journal</a></li><li><a href="press/">Press</a></li><li><a href="ingredients-glossary/">Glossary</a></li><li><a href="icons/">Icons</a></li></ul></div></div><div class="wordmark" aria-hidden="true">Oil + Water</div><div class="legal"><span>&copy; <span id="yr">2026</span> Oil + Water, Brooklyn, New York</span><span>Vegan-friendly, cruelty-free, sustainably packaged</span><span><a href="terms-conditions/">Terms</a><a href="privacy-policy/">Privacy</a></span></div><p class="credits">Product photography and press images: Oil + Water. Ingredient photos on the home page via Wikimedia Commons: argan fruit by gailhampshire (CC BY 2.0); cupuaçu by BjoernS (CC BY-SA 2.0 DE) and Forest &amp; Kim Starr (CC BY 3.0 US); carrot-seed umbel by Rouibi Dhia Eddine Nadjm (CC BY-SA 4.0); grapes by Rosendahl and chamomile by Rob Hille (public domain).</p></footer><!-- /build:footer -->
+
+<!-- ============ Video plate ============ -->
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="frame">
+    <video class="film" id="film" poster="assets/hero-poster.jpg" muted playsinline preload="auto" disablepictureinpicture></video>
+  </div>
+  <div class="caption">
+    <span>Face + Hair Oil</span><span>Cold-pressed base</span><span>Cupuaçu, from the Amazon</span>
+    <span>Roman chamomile</span><span>Filled by hand</span><span>Face + Hair Oil, 1 fl oz</span>
+  </div>
+
+  <!-- ingredient cards (data-steps: which steps they appear on; .a hangs off the plate's left edge, .b sits inside it) -->
+  <div class="ing b" data-steps="0"><img src="assets/img/c-euca.jpg" alt="" /><em>Eucalyptus</em></div>
+  <div class="ing a" data-steps="1"><img src="assets/img/c-argan.jpg" alt="" /><em>Argan</em></div>
+  <div class="ing b" data-steps="1"><img src="assets/img/c-grapes.jpg" alt="" /><em>Grapeseed</em></div>
+  <div class="ing a" data-steps="2"><img src="assets/img/c-cupu-tree.jpg" alt="" /><em>Cupuaçu fruit</em></div>
+  <div class="ing b" data-steps="2"><img src="assets/img/c-oil-bowl.jpg" alt="" /><em>Melted in</em></div>
+  <div class="ing a" data-steps="3"><img src="assets/img/c-carrot.jpg" alt="" /><em>Carrot seed</em></div>
+  <div class="ing b" data-steps="3"><img src="assets/img/c-oil-bowl.jpg" alt="" /><em>Vitamin E</em></div>
+  <div class="ing a" data-steps="4"><img src="assets/img/c-dropper.jpg" alt="" /><em>Glass dropper</em></div>
+</div>
+
+<div class="ui counter" aria-live="polite"><b><span id="now">1</span> / 6</b><span id="label">The bottle</span></div>
+<div class="ui dashes" id="dashes"></div>
+<button class="ui next" id="next" type="button" aria-label="Next step">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M12 4v15M5 13l7 7 7-7"/></svg>
+</button>
+
+<script>
+(() => {
+  const steps = [...document.querySelectorAll('.step')];
+  const all = [...steps, document.getElementById('explore'), document.getElementById('footer')];
+  const dashes = document.getElementById('dashes'), now = document.getElementById('now'), label = document.getElementById('label');
+  const caps = [...document.querySelectorAll('.caption span')];
+  const ings = [...document.querySelectorAll('.ing')].map(el => ({ el, on: el.dataset.steps.split(',').map(Number) }));
+
+  steps.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', `Step ${i + 1}: ${s.dataset.name}`);
+    b.addEventListener('click', () => s.scrollIntoView({ behavior: 'smooth' }));
+    dashes.appendChild(b);
+  });
+
+  let current = -1;
+  function setStep(i) {
+    if (i === current) return;
+    current = i;
+    document.body.dataset.step = i;
+    document.body.dataset.theme = all[i].dataset.theme;
+    steps.forEach((s, j) => s.classList.toggle('is-active', j === i));
+    if (i >= steps.length) return;
+    [...dashes.children].forEach((d, j) => d.classList.toggle('on', j === i));
+    ings.forEach(({ el, on }) => el.classList.toggle('show', on.includes(i)));
+    caps.forEach((c, j) => c.classList.toggle('on', j === i));
+    now.textContent = i + 1; label.textContent = steps[i].dataset.name;
+  }
+
+  // whichever panel fills most of the screen is the current step
+  const io = new IntersectionObserver(() => {
+    let best = null, bestRatio = 0;
+    all.forEach(el => { const r = el.getBoundingClientRect(); const vis = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / innerHeight; if (vis > bestRatio) { bestRatio = vis; best = el; } });
+    if (best && bestRatio > 0.45) setStep(all.indexOf(best));
+  }, { threshold: [0, .25, .5, .75, 1] });
+  all.forEach(el => io.observe(el));
+
+  document.getElementById('next').addEventListener('click', () => {
+    (current >= steps.length - 1 ? steps[0] : steps[current + 1]).scrollIntoView({ behavior: 'smooth' });
+  });
+
+  setStep(0);
+
+  /* ---------- scroll drives the film ----------
+     One moment of the video per step (seconds). Between steps the time follows the scroll position,
+     eased so that a snap from one step to the next plays the footage in between, forwards or back. */
+  const TIMES = [0.5, 2.6, 4.4, 5.6, 9, 14.95];
+  const film = document.getElementById('film');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const src = matchMedia('(max-width: 860px)').matches ? 'assets/hero-scroll-sm.mp4' : 'assets/hero-scroll.mp4';
+  let time = null, last = 0, raf = 0;
+
+  function target() {
+    const y = scrollY, tops = steps.map(s => s.offsetTop - steps[0].offsetTop);
+    let i = 0;
+    while (i < tops.length - 2 && y >= tops[i + 1]) i++;
+    const f = Math.max(0, Math.min(1, (y - tops[i]) / (tops[i + 1] - tops[i])));
+    return TIMES[i] + (TIMES[i + 1] - TIMES[i]) * f;
+  }
+  function tick(now) {
+    raf = 0;
+    if (film.readyState < 1) return;
+    const goal = target(), dt = Math.min(.12, last ? (now - last) / 1000 : .016);
+    last = now;
+    if (time === null || calm.matches) time = goal;
+    else {
+      const d = goal - time, v = Math.min(5, Math.abs(d) * 5 + .4);   // at most 5x playback speed
+      time = Math.abs(d) <= v * dt ? goal : time + Math.sign(d) * v * dt;
+    }
+    if (!film.seeking && Math.abs(film.currentTime - time) > .02) film.currentTime = time;
+    if (time !== goal || Math.abs(film.currentTime - time) > .02) run(); else last = 0;
+  }
+  function run() { if (!raf) raf = requestAnimationFrame(tick); }
+  addEventListener('scroll', run, { passive: true });
+  addEventListener('resize', run);
+  film.addEventListener('loadedmetadata', run);
+  film.addEventListener('seeked', run);
+  // iOS paints seeked frames only after the video has been started once
+  film.addEventListener('loadeddata', () => { const p = film.play(); if (p) p.then(() => { film.pause(); run(); }).catch(() => {}); }, { once: true });
+  // loaded as a blob so seeking also works on servers without byte-range support
+  if (location.protocol === 'file:') film.src = src;
+  else fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { film.src = URL.createObjectURL(b); }).catch(() => { film.src = src; });
+
+  setTimeout(() => document.body.classList.add('ready'), 350);
+})();
+</script>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
